@@ -31,6 +31,14 @@ class Vector2:
         return self._y
 
     @property
+    def l(self) -> float:
+        return self._x
+
+    @property
+    def r(self) -> float:
+        return self._y
+
+    @property
     def inverse(self) -> "Vector2":
         return self * -1
 
