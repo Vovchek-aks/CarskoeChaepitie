@@ -1,5 +1,6 @@
 from mathematics.vector import Vector2Int, Vector2
 from model.colobok import Colobok
+from view.colobok_direction_inputer import ColobokDirectionInputer
 from view.drawer import Drawer
 from view.window import Window
 
@@ -15,6 +16,7 @@ def main() -> None:
     window = Window(UPS, IS_FULLSCREEN, TITLE, SCREEN_SHAPE)
 
     window.update_started.subscribe(colobok.update)
+    ColobokDirectionInputer.make(window, colobok)
 
     drawer = Drawer(SCREEN_SHAPE)
     window.draw_event.subscribe(lambda: drawer.draw(colobok))

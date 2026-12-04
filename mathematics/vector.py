@@ -43,7 +43,7 @@ class Vector2:
         return self * -1
 
     @property
-    def normalize(self) -> "Vector2":
+    def normalized(self) -> "Vector2":
         return self * (1 / self.length)
 
     @property
@@ -71,6 +71,9 @@ class Vector2:
 
     def __neg__(self) -> "Vector2":
         return self.inverse
+
+    def __bool__(self) -> bool:
+        return bool(self.x or self.y)
 
 
 @frozen(hash=True)

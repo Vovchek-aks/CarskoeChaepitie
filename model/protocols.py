@@ -14,5 +14,10 @@ class Colobok(ABC):
     def velocity(self) -> Vector2:
         ...
 
+    @abstractmethod
+    def set_movement_direction(self, direction: Vector2) -> None:
+        ...
+
+    @abstractmethod
     def update(self, dt: float) -> None:
         ...

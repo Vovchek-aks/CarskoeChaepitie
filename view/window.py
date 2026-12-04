@@ -75,6 +75,10 @@ class Window(arc.Window):
     def keyboard_state_changed(self) -> OnEventSubscriber[set[int], None]:
         return self._keyboard_state_changed.subscriber
 
+    @property
+    def pressed_keys(self) -> set[int]:
+        return self._pressed_keys.copy()
+
     def on_fixed_update(self, delta_time: float) -> None:
         self._fixed_update_started.invoke(delta_time)
         self._fixed_update_finished.invoke(delta_time)
