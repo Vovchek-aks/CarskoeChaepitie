@@ -22,6 +22,7 @@ class Window(arc.Window):
         self.set_fullscreen(fullscreen=is_fullscreen)
 
         self._pressed_keys = set[int]()
+        self._mouse_position = Vector2.zero()
 
         self._fixed_update_started = Event[float, None]()
         self._fixed_update_finished = Event[float, None]()
@@ -79,6 +80,10 @@ class Window(arc.Window):
     def pressed_keys(self) -> set[int]:
         return self._pressed_keys.copy()
 
+    @property
+    def mouse_position(self) -> Vector2:
+        return self._mouse_position
+
     def on_fixed_update(self, delta_time: float) -> None:
         self._fixed_update_started.invoke(delta_time)
         self._fixed_update_finished.invoke(delta_time)
@@ -96,7 +101,8 @@ class Window(arc.Window):
         self._mouse_wheel_has_moved.invoke(scroll_y)
 
     def on_mouse_motion(self, x: int, y: int, dx: int, dy: int) -> None:
-        self._mouse_has_moved.invoke(Vector2(x, y))
+        self._mouse_position = Vector2(x, y)
+        self._mouse_has_moved.invoke(self._mouse_position)
 
     def on_mouse_press(self, x: int, y: int, button: int, modifiers: int) -> None:
         is_left = button == arc.MOUSE_BUTTON_LEFT
@@ -107,6 +113,11 @@ class Window(arc.Window):
         click = Click(Vector2(x, y), buttons)
 
         self._click_was_made.invoke(click)
+
+        self.on_key_press(button, modifiers)
+
+    def on_mouse_release(self, x: int, y: int, button: int, modifiers: int) -> None:
+        self.on_key_release(button, modifiers)
 
     def on_key_press(self, symbol: int, modifiers: int) -> None:
         self._pressed_keys.add(symbol)

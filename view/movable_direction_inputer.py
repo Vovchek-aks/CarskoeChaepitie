@@ -2,20 +2,20 @@ from attrs import frozen
 import arcade as arc
 
 from mathematics.vector import Vector2
-from model.protocols import Colobok
+from model.protocols import RigidBody
 from view.window import Window
 
 
 @frozen
-class ColobokDirectionInputer:
+class RigidBodyDirectionInputer:
     @classmethod
-    def make(cls, window: Window, colobok: Colobok) -> "ColobokDirectionInputer":
-        self = cls(window, colobok)
+    def make(cls, window: Window, body: RigidBody) -> "RigidBodyDirectionInputer":
+        self = cls(window, body)
         window.update_started.subscribe(self._update)
         return self
 
     _window: Window
-    _colobok: Colobok
+    _body: RigidBody
 
     def _update(self, _: float) -> None:
         keys = self._window.pressed_keys
@@ -31,4 +31,4 @@ class ColobokDirectionInputer:
         if direction:
             direction = direction.normalized
 
-        self._colobok.set_movement_direction(direction)
+        self._body.set_movement_direction(direction)
