@@ -24,6 +24,7 @@ class BulletsDrawer:
         return self
 
     _bullets: Bullets
+    _pool: list[arc.Sprite] = field(factory=list)
     _sprite_of: dict[Bullet, arc.Sprite] = field(factory=dict)
     _sprite_list: arc.SpriteList = arc.SpriteList()
 
@@ -35,13 +36,22 @@ class BulletsDrawer:
         self._sprite_list.draw()
 
     def _on_bullet_was_spawned(self, bullet: Bullet) -> None:
-        sprite = arc.Sprite(BULLET_SPRITE.get())
-        self._sprite_list.append(sprite)
-
+        sprite = self._get_sprite()
         self._sprite_of[bullet] = sprite
 
+        sprite.visible = True
         sprite.position = bullet.rigid_body.position
         sprite.size = BULLET_SHAPE.tuple
 
+    def _get_sprite(self) -> arc.Sprite:
+        if self._pool:
+            return self._pool.pop()
+
+        sprite = arc.Sprite(BULLET_SPRITE.get())
+        self._sprite_list.append(sprite)
+        return sprite
+
     def _on_bullet_was_deleted(self, bullet: Bullet) -> None:
-        self._sprite_list.remove(self._sprite_of[bullet])
+        sprite = self._sprite_of.pop(bullet)
+        sprite.visible = False
+        self._pool.append(sprite)
