@@ -2,6 +2,7 @@ from abc import ABC, ABCMeta, abstractmethod
 from typing import Iterator
 
 from mathematics.vector import Vector2
+from observer import OnEventSubscriber
 
 
 class RigidBody(ABC):
@@ -52,6 +53,16 @@ class Bullet(ABC):
 
 
 class Bullets(ABC):
+    @property
+    @abstractmethod
+    def bullet_was_spawned(self) -> OnEventSubscriber[Bullet, None]:
+        ...
+
+    @property
+    @abstractmethod
+    def bullet_was_deleted(self) -> OnEventSubscriber[Bullet, None]:
+        ...
+
     @abstractmethod
     def spawn(self, position: Vector2, direction: Vector2) -> Bullet:
         ...

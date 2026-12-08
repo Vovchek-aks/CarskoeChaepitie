@@ -80,6 +80,9 @@ class Vector2:
     def __iter__(self) -> Iterator[float]:
         return iter(self.tuple)
 
+    def __getitem__(self, item: int) -> float:
+        return self.tuple[item]
+
 
 @frozen(hash=True)
 class Vector2Int:

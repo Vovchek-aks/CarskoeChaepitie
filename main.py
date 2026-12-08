@@ -1,6 +1,7 @@
 from mathematics.vector import Vector2Int, Vector2
 from model.bullets import Bullets
 from model.colobok import Colobok
+from view.bullets_drawer import BulletsDrawer
 from view.movable_direction_inputer import RigidBodyDirectionInputer
 from view.drawer import Drawer
 from view.shoot_inputer import ColobokShootInputer
@@ -26,8 +27,8 @@ def main() -> None:
     RigidBodyDirectionInputer.make(window, colobok.rigid_body)
     ColobokShootInputer.make(window, colobok)
 
-    drawer = Drawer(SCREEN_SHAPE)
-    window.draw_event.subscribe(lambda: drawer.draw(colobok, bullets))
+    drawer = Drawer(SCREEN_SHAPE, BulletsDrawer.make(bullets))
+    window.draw_event.subscribe(lambda: drawer.draw(colobok))
 
     window.run()
 
