@@ -1,3 +1,5 @@
+from typing import Iterator
+
 from attrs import frozen
 
 
@@ -74,6 +76,9 @@ class Vector2:
 
     def __bool__(self) -> bool:
         return bool(self.x or self.y)
+
+    def __iter__(self) -> Iterator[float]:
+        return iter(self.tuple)
 
 
 @frozen(hash=True)
