@@ -4,10 +4,11 @@ import arcade as arc
 from attrs import define
 
 from mathematics.vector import Vector2Int
-from model.protocols import Colobok
+from model.protocols import Colobok, Bullets
 from view.bullets_drawer import BulletsDrawer
 from view.color import Color
 from view.sprite import Sprite
+from view.sprites_pool import SpritesPool
 
 SPRITES_FOLDER = Path("data") / "sprites"
 
@@ -20,14 +21,21 @@ COLOBOK_SPRITE = (Sprite.load_raw_image(SPRITES_FOLDER / "colobok.png")
 
 @define
 class Drawer:
+    @classmethod
+    def make(cls, screen_shape: Vector2Int, bullets: Bullets) -> "Drawer":
+        pool = SpritesPool()
+        return Drawer(screen_shape, pool, BulletsDrawer.make(bullets, pool))
+
     _screen_shape: Vector2Int
+    _pool: SpritesPool
     _bullets: BulletsDrawer
     _colobok: Sprite = COLOBOK_SPRITE
 
     def draw(self, colobok: Colobok) -> None:
         self._draw_background()
 
-        self._bullets.draw()
+        self._bullets.update_sprites()
+        self._pool.sprite_list.draw()
 
         self._draw_colobok(colobok)
 
