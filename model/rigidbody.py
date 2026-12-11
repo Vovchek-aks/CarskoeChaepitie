@@ -7,6 +7,7 @@ from mathematics.vector import Vector2
 @define
 class RigidBody(proto.RigidBody):
     _position: Vector2
+    _collider: proto.Collider
     _speed: float
     _velocity: Vector2 = Vector2.zero()
 

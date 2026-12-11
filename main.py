@@ -1,7 +1,7 @@
 from mathematics.vector import Vector2Int, Vector2
 from model.bullets import Bullets
 from model.colobok import Colobok
-from view.movable_direction_inputer import RigidBodyDirectionInputer
+from view.rigidbody_direction_inputer import RigidBodyDirectionInputer
 from view.drawer import Drawer
 from view.shoot_inputer import ColobokShootInputer
 from view.window import Window

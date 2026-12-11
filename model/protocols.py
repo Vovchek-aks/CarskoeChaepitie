@@ -5,6 +5,26 @@ from mathematics.vector import Vector2
 from observer import OnEventSubscriber
 
 
+class Collider(ABC):
+    @abstractmethod
+    def is_colliding_with(self, oter: "Collider", self_position: Vector2, other_position: Vector2) -> bool:
+        ...
+
+
+class ColliderRectangle(Collider, metaclass=ABCMeta):
+    @property
+    @abstractmethod
+    def shape(self) -> Vector2:
+        ...
+
+
+class ColliderCircle(Collider, metaclass=ABCMeta):
+    @property
+    @abstractmethod
+    def radius(self) -> float:
+        ...
+
+
 class RigidBody(ABC):
     @property
     @abstractmethod
@@ -17,11 +37,45 @@ class RigidBody(ABC):
         ...
 
     @abstractmethod
+    def is_colliding_with(self, oter: "RigidBody") -> bool:
+        ...
+
+    @abstractmethod
     def set_movement_direction(self, direction: Vector2) -> None:
         ...
 
     @abstractmethod
     def update(self, dt: float) -> None:
+        ...
+
+
+class Buyable(ABC):
+    @property
+    @abstractmethod
+    def was_bought(self) -> OnEventSubscriber["Buyable", None]:
+        ...
+
+    @property
+    @abstractmethod
+    def worth(self) -> int:
+        ...
+
+    @abstractmethod
+    def buy(self) -> None:
+        ...
+
+
+class Wallet(ABC):
+    @abstractmethod
+    def deposit(self, amount: int) -> None:
+        ...
+
+    @abstractmethod
+    def can_buy(self, thing: Buyable) -> bool:
+        ...
+
+    @abstractmethod
+    def buy(self, thing: Buyable) -> None:
         ...
 
 
@@ -83,3 +137,11 @@ class Gun(ABC):
     @abstractmethod
     def try_shoot(self, direction: Vector2) -> bool:
         ...
+
+
+class Coin(ABC):
+    ...
+
+
+class Coins(ABC):
+    ...

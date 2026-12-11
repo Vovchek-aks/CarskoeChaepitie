@@ -4,8 +4,6 @@ import model.protocols as proto
 from model.rigidbody import RigidBody
 from mathematics.vector import Vector2
 
-SPEED = 300
-
 
 @define(hash=True)
 class Bullet(proto.Bullet):
