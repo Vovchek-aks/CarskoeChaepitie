@@ -103,6 +103,10 @@ class Vector2Int:
         return cls(1, 1)
 
     @classmethod
+    def from_tuple(cls, xy: tuple[int, int]) -> "Vector2Int":
+        return cls(*xy)
+
+    @classmethod
     def from_vector2(cls, vector: Vector2, *, strict: bool = True) -> "Vector2Int":
         x = vector.x
         y = vector.y

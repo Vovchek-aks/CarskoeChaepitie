@@ -1,85 +1,65 @@
 from abc import ABC, ABCMeta, abstractmethod
 from typing import Iterator
+from enum import Enum, auto
 
-from mathematics.vector import Vector2
+from mathematics.vector import Vector2, Vector2Int
 from observer import OnEventSubscriber
 
 
-class RigidBody(ABC):
+class CellState(Enum):
+    closed = auto()
+    opened = auto()
+    mine = auto()
+
+
+class Cell(ABC):
     @property
     @abstractmethod
-    def position(self) -> Vector2:
-        ...
-
-    @property
-    @abstractmethod
-    def velocity(self) -> Vector2:
-        ...
-
-    @abstractmethod
-    def set_movement_direction(self, direction: Vector2) -> None:
-        ...
-
-    @abstractmethod
-    def update(self, dt: float) -> None:
-        ...
-
-
-class Colobok(ABC):
-    @property
-    @abstractmethod
-    def rigid_body(self) -> RigidBody:
+    def state(self) -> CellState:
         ...
 
     @property
     @abstractmethod
-    def gun(self) -> "Gun":
-        ...
-
-    @abstractmethod
-    def update(self, dt: float) -> None:
-        ...
-
-
-class Bullet(ABC):
-    @property
-    @abstractmethod
-    def rigid_body(self) -> RigidBody:
-        ...
-
-    @abstractmethod
-    def update(self, dt: float) -> None:
-        ...
-
-
-class Bullets(ABC):
-    @property
-    @abstractmethod
-    def bullet_was_spawned(self) -> OnEventSubscriber[Bullet, None]:
+    def is_mine(self) -> bool:
         ...
 
     @property
     @abstractmethod
-    def bullet_was_deleted(self) -> OnEventSubscriber[Bullet, None]:
+    def is_closed(self) -> bool:
+        ...
+
+    @property
+    @abstractmethod
+    def is_opened(self) -> bool:
         ...
 
     @abstractmethod
-    def spawn(self, position: Vector2, direction: Vector2) -> Bullet:
+    def open(self) -> None:
+        ...
+
+
+class Board(ABC):
+    @property
+    @abstractmethod
+    def shape(self) -> Vector2Int:
         ...
 
     @abstractmethod
-    def delete(self, bullet: Bullet) -> None:
+    def at(self, coord: Vector2Int) -> Cell:
         ...
 
     @abstractmethod
-    def update(self, dt: float) -> None:
+    def coord_of(self, cell: Cell) -> Vector2Int:
         ...
 
     @abstractmethod
-    def __iter__(self) -> Iterator[Bullet]:
+    def neighbors_of(self, cell: Cell, *, include_cell: bool = False) -> list[Cell]:
         ...
 
-class Gun(ABC):
     @abstractmethod
-    def try_shoot(self, direction: Vector2) -> bool:
+    def __contains__(self, coord: Vector2Int) -> bool:
+        ...
+
+    @abstractmethod
+    def __iter__(self) -> Iterator[Vector2Int]:
         ...

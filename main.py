@@ -1,9 +1,5 @@
 from mathematics.vector import Vector2Int, Vector2
-from model.bullets import Bullets
-from model.colobok import Colobok
-from view.movable_direction_inputer import RigidBodyDirectionInputer
-from view.drawer import Drawer
-from view.shoot_inputer import ColobokShootInputer
+from model.board import Board
 from view.window import Window
 
 UPS = 60
@@ -13,23 +9,11 @@ SCREEN_SHAPE = Vector2Int(1280, 720)
 
 
 def main() -> None:
-    window = Window(UPS, IS_FULLSCREEN, TITLE, SCREEN_SHAPE)
+    # window = Window(UPS, IS_FULLSCREEN, TITLE, SCREEN_SHAPE)
+    # window.run()
 
-    bullets = Bullets()
-    window.update_started.subscribe(bullets.update)
-
-    colobok = Colobok.make(bullets,
-                           position=Vector2(100, 100),
-                           speed=300,
-                           shooting_cooldown=.1)
-    window.update_started.subscribe(colobok.update)
-    RigidBodyDirectionInputer.make(window, colobok.rigid_body)
-    ColobokShootInputer.make(window, colobok)
-
-    drawer = Drawer.make(SCREEN_SHAPE, bullets)
-    window.draw_event.subscribe(lambda: drawer.draw(colobok))
-
-    window.run()
+    board = Board.make(Vector2Int(3, 3), mines_ratio=.67)
+    print(*map(board.at, board), sep="\n")
 
 
 if __name__ == '__main__':
