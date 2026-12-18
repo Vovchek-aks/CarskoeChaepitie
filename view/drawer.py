@@ -1,46 +1,27 @@
-from pathlib import Path
-
 import arcade as arc
 from attrs import define
 
 from mathematics.vector import Vector2Int
-from model.protocols import Colobok, Bullets
-from view.bullets_drawer import BulletsDrawer
+from model.cell_opener import CellOpener
+from model.protocols import Board
+from view.bord_drawer import BoardDrawer
 from view.color import Color
-from view.sprite import Sprite
-from view.sprites_pool import SpritesPool
-
-SPRITES_FOLDER = Path("data") / "sprites"
 
 BACKGROUND = Color(133, 206, 209)
-
-COLOBOK_RADIUS = 20
-COLOBOK_SPRITE = (Sprite.load_raw_image(SPRITES_FOLDER / "colobok.png")
-                  .reshape(Vector2Int.ones() * 2 * COLOBOK_RADIUS)
-                  .with_pivot_from_ratios(.5, .5))
 
 @define
 class Drawer:
     @classmethod
-    def make(cls, screen_shape: Vector2Int, bullets: Bullets) -> "Drawer":
-        pool = SpritesPool()
-        return Drawer(screen_shape, pool, BulletsDrawer.make(bullets, pool))
+    def make(cls, screen_shape: Vector2Int, board: Board, opener: CellOpener) -> "Drawer":
+        return Drawer(screen_shape, BoardDrawer.make(board, screen_shape, opener))
 
     _screen_shape: Vector2Int
-    _pool: SpritesPool
-    _bullets: BulletsDrawer
-    _colobok: Sprite = COLOBOK_SPRITE
+    _bord_drawer: BoardDrawer
 
-    def draw(self, colobok: Colobok) -> None:
+    def draw(self) -> None:
         self._draw_background()
 
-        self._bullets.update_sprites()
-        self._pool.sprite_list.draw()
-
-        self._draw_colobok(colobok)
-
-    def _draw_colobok(self, colobok: Colobok) -> None:
-        self._colobok.blit_at(colobok.rigid_body.position)
+        self._bord_drawer.draw()
 
     def _draw_background(self) -> None:
         rectangle = arc.rect.LBWH(0, 0, *self._screen_shape.tuple)

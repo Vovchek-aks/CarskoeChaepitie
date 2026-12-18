@@ -16,7 +16,7 @@ class Board(proto.Board):
         assert 0 <= mines_ratio <= 1
 
         cells_count = shape.x * shape.y
-        mines_count = int(cells_count * mines_ratio)
+        mines_count = round(cells_count * mines_ratio)
         mines = random.sample(range(cells_count), mines_count)
         cells = tuple(Cell(proto.CellState.mine
                            if index in mines else

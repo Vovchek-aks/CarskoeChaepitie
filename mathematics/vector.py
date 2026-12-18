@@ -62,7 +62,10 @@ class Vector2:
     def with_y(self, y: float) -> "Vector2":
         return type(self)(self.x, y)
 
-    def __add__(self, other: "Vector2") -> "Vector2":
+    def __add__(self, other: "Vector2 | float") -> "Vector2":
+        if isinstance(other, float):
+            return self + Vector2.ones() * other
+
         return type(self)(self.x + other.x, self.y + other.y)
 
     def __sub__(self, other: "Vector2") -> "Vector2":
@@ -70,6 +73,9 @@ class Vector2:
 
     def __mul__(self, number: float) -> "Vector2":
         return type(self)(self.x * number, self.y * number)
+
+    def __truediv__(self, number: float) -> "Vector2":
+        return self * (1 / number)
 
     def __neg__(self) -> "Vector2":
         return self.inverse
