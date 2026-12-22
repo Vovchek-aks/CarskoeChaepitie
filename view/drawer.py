@@ -1,47 +1,54 @@
-from pathlib import Path
+from typing import Callable, Iterable
 
 import arcade as arc
 from attrs import define
 
 from mathematics.vector import Vector2Int
-from model.protocols import Colobok, Bullets
-from view.bullets_drawer import BulletsDrawer
+from model.protocols import Alexander, ColliderRectangle, Platform
+from periphery.sprite_loaders import load_alexander
 from view.color import Color
 from view.sprite import Sprite
-from view.sprites_pool import SpritesPool
 
-SPRITES_FOLDER = Path("data") / "sprites"
+PlatformsGetter = Callable[[], Iterable[Platform]]
 
-BACKGROUND = Color(133, 206, 209)
+BACKGROUND_COLOR = Color(133, 206, 209)
+PLATFORM_COLOR = Color(50, 200, 129)
 
-COLOBOK_RADIUS = 20
-COLOBOK_SPRITE = (Sprite.load_raw_image(SPRITES_FOLDER / "colobok.png")
-                  .reshape(Vector2Int.ones() * 2 * COLOBOK_RADIUS)
-                  .with_pivot_from_ratios(.5, .5))
 
 @define
 class Drawer:
     @classmethod
-    def make(cls, screen_shape: Vector2Int, bullets: Bullets) -> "Drawer":
-        pool = SpritesPool()
-        return Drawer(screen_shape, pool, BulletsDrawer.make(bullets, pool))
+    def make(cls, screen_shape: Vector2Int,
+             alexander: Alexander,
+             get_platforms: PlatformsGetter) -> "Drawer":
+        alexander_sprite = (load_alexander()
+                            .reshape(Vector2Int.from_vector2(alexander.rigid_body.collider.shape)))
+        return Drawer(screen_shape, alexander_sprite, alexander, get_platforms)
 
     _screen_shape: Vector2Int
-    _pool: SpritesPool
-    _bullets: BulletsDrawer
-    _colobok: Sprite = COLOBOK_SPRITE
+    _alexander_sprite: Sprite
+    _alexander: Alexander
+    _get_platforms: PlatformsGetter
 
-    def draw(self, colobok: Colobok) -> None:
+    def draw(self) -> None:
         self._draw_background()
+        self._draw_alexander()
 
-        self._bullets.update_sprites()
-        self._pool.sprite_list.draw()
+        for platform in self._get_platforms():
+            self._draw_platform(platform)
 
-        self._draw_colobok(colobok)
+    def _draw_alexander(self) -> None:
+        self._alexander_sprite.blit_at(self._alexander.rigid_body.position)
 
-    def _draw_colobok(self, colobok: Colobok) -> None:
-        self._colobok.blit_at(colobok.rigid_body.position)
+    @staticmethod
+    def _draw_platform(platform: Platform) -> None:
+        position = platform.rigid_body.position
+        shape = platform.rigid_body.collider.shape
+
+        rectangle = arc.rect.LBWH(*position, *shape)
+        arc.draw_rect_filled(rectangle, PLATFORM_COLOR)
+
 
     def _draw_background(self) -> None:
         rectangle = arc.rect.LBWH(0, 0, *self._screen_shape.tuple)
-        arc.draw_rect_filled(rectangle, BACKGROUND)
+        arc.draw_rect_filled(rectangle, BACKGROUND_COLOR)

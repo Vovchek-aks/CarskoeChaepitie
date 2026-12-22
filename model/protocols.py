@@ -7,7 +7,7 @@ from observer import OnEventSubscriber
 
 class Collider(ABC):
     @abstractmethod
-    def is_colliding_with(self, oter: "Collider", self_position: Vector2, other_position: Vector2) -> bool:
+    def is_colliding_with(self, other: "Collider", self_position: Vector2, other_position: Vector2) -> bool:
         ...
 
 
@@ -15,6 +15,14 @@ class ColliderRectangle(Collider, metaclass=ABCMeta):
     @property
     @abstractmethod
     def shape(self) -> Vector2:
+        ...
+
+    @abstractmethod
+    def is_containing_point(self, point: Vector2, position: Vector2) -> bool:
+        ...
+
+    @abstractmethod
+    def get_corners(self, position: Vector2) -> tuple[Vector2, Vector2, Vector2, Vector2]:
         ...
 
 
@@ -25,7 +33,7 @@ class ColliderCircle(Collider, metaclass=ABCMeta):
         ...
 
 
-class RigidBody(ABC):
+class RigidBody[T: Collider](ABC):
     @property
     @abstractmethod
     def position(self) -> Vector2:
@@ -36,12 +44,25 @@ class RigidBody(ABC):
     def velocity(self) -> Vector2:
         ...
 
+    @property
     @abstractmethod
-    def is_colliding_with(self, oter: "RigidBody") -> bool:
+    def collider(self) -> T:
         ...
 
     @abstractmethod
-    def set_movement_direction(self, direction: Vector2) -> None:
+    def move_to(self, position: Vector2) -> None:
+        ...
+
+    @abstractmethod
+    def is_colliding_with(self, other: "RigidBody") -> bool:
+        ...
+
+    @abstractmethod
+    def add_velocity(self, additional_velocity: Vector2) -> None:
+        ...
+
+    @abstractmethod
+    def stop(self) -> None:
         ...
 
     @abstractmethod
@@ -49,45 +70,27 @@ class RigidBody(ABC):
         ...
 
 
-class Buyable(ABC):
+class CollisionChecker(ABC):
     @property
     @abstractmethod
-    def was_bought(self) -> OnEventSubscriber["Buyable", None]:
+    def had_collided(self) -> OnEventSubscriber[RigidBody, None]:
         ...
 
+    @abstractmethod
+    def check(self) -> None:
+        ...
+
+
+class Gravity(ABC):
+    @abstractmethod
+    def update(self, dt: float) -> None:
+        ...
+
+
+class Alexander(ABC):
     @property
     @abstractmethod
-    def worth(self) -> int:
-        ...
-
-    @abstractmethod
-    def buy(self) -> None:
-        ...
-
-
-class Wallet(ABC):
-    @abstractmethod
-    def deposit(self, amount: int) -> None:
-        ...
-
-    @abstractmethod
-    def can_buy(self, thing: Buyable) -> bool:
-        ...
-
-    @abstractmethod
-    def buy(self, thing: Buyable) -> None:
-        ...
-
-
-class Colobok(ABC):
-    @property
-    @abstractmethod
-    def rigid_body(self) -> RigidBody:
-        ...
-
-    @property
-    @abstractmethod
-    def gun(self) -> "Gun":
+    def rigid_body(self) -> RigidBody[ColliderRectangle]:
         ...
 
     @abstractmethod
@@ -95,53 +98,12 @@ class Colobok(ABC):
         ...
 
 
-class Bullet(ABC):
+class Platform(ABC):
     @property
     @abstractmethod
-    def rigid_body(self) -> RigidBody:
+    def rigid_body(self) -> RigidBody[ColliderRectangle]:
         ...
 
     @abstractmethod
     def update(self, dt: float) -> None:
         ...
-
-
-class Bullets(ABC):
-    @property
-    @abstractmethod
-    def bullet_was_spawned(self) -> OnEventSubscriber[Bullet, None]:
-        ...
-
-    @property
-    @abstractmethod
-    def bullet_was_deleted(self) -> OnEventSubscriber[Bullet, None]:
-        ...
-
-    @abstractmethod
-    def spawn(self, position: Vector2, direction: Vector2) -> Bullet:
-        ...
-
-    @abstractmethod
-    def delete(self, bullet: Bullet) -> None:
-        ...
-
-    @abstractmethod
-    def update(self, dt: float) -> None:
-        ...
-
-    @abstractmethod
-    def __iter__(self) -> Iterator[Bullet]:
-        ...
-
-class Gun(ABC):
-    @abstractmethod
-    def try_shoot(self, direction: Vector2) -> bool:
-        ...
-
-
-class Coin(ABC):
-    ...
-
-
-class Coins(ABC):
-    ...

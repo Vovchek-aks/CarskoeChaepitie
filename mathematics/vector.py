@@ -71,6 +71,9 @@ class Vector2:
     def __mul__(self, number: float) -> "Vector2":
         return type(self)(self.x * number, self.y * number)
 
+    def __rmul__(self, number: float) -> "Vector2":
+        return self * number
+
     def __neg__(self) -> "Vector2":
         return self.inverse
 
