@@ -1,8 +1,11 @@
+import arcade as arc
+
 from mathematics.vector import Vector2Int, Vector2
 from model.alexander import Alexander
 from model.gravity import Gravity
 from model.platform import Platform
 from view.alexander_inputer import AlexanderInputer
+from view.camera_mover import CameraMover
 from view.drawer import Drawer
 from view.window import Window
 
@@ -25,9 +28,10 @@ def main() -> None:
                       shape=Vector2(SCREEN_SHAPE.x - 700, 50)),
     ]
 
+    alexander_movement_speed = 300
     alexander = Alexander.make(position=Vector2(500, 500),
                                shape=Vector2(100, 100),
-                               movement_speed=300,
+                               movement_speed=alexander_movement_speed,
                                jump_height=200,
                                gravity=abs(GRAVITY.y),
                                inputer=AlexanderInputer(window),
@@ -37,7 +41,14 @@ def main() -> None:
     gravity = Gravity([alexander.rigid_body], GRAVITY)
     window.update_started.subscribe(gravity.update)
 
-    drawer = Drawer.make(SCREEN_SHAPE, alexander, lambda: platforms)
+    camera = arc.Camera2D(position=alexander.rigid_body.position.tuple)
+    camera_mover = CameraMover(camera,
+                               lambda: alexander.rigid_body.position + alexander.rigid_body.velocity * .1,
+                               alexander_movement_speed,
+                               SCREEN_SHAPE.y / 4)
+    window.update_started.subscribe(camera_mover.update)
+
+    drawer = Drawer.make(camera, SCREEN_SHAPE, alexander, lambda: platforms)
     window.draw_event.subscribe(drawer.draw)
 
     window.run()
