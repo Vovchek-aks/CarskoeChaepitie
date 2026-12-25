@@ -28,11 +28,8 @@ class RigidBody[T: proto.Collider](proto.RigidBody):
     def is_colliding_with(self, other: "RigidBody") -> bool:
         return self.collider.is_colliding_with(other.collider, self.position, other.position)
 
-    def add_velocity(self, additional_velocity: Vector2) -> None:
-        self._velocity += additional_velocity
-
-    def stop(self) -> None:
-        self._velocity = Vector2.zero()
+    def set_velocity(self, velocity: Vector2) -> None:
+        self._velocity = velocity
 
     def update(self, dt: float) -> None:
         self._position += self._velocity * dt

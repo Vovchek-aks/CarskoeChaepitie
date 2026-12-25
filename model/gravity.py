@@ -11,4 +11,4 @@ class Gravity(proto.Gravity):
 
     def update(self, dt: float) -> None:
         for falling in self._fallings:
-            falling.add_velocity(self._gravity * dt)
+            falling.set_velocity(falling.velocity + self._gravity * dt)

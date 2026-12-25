@@ -58,16 +58,16 @@ class RigidBody[T: Collider](ABC):
         ...
 
     @abstractmethod
-    def add_velocity(self, additional_velocity: Vector2) -> None:
-        ...
-
-    @abstractmethod
-    def stop(self) -> None:
+    def set_velocity(self, velocity: Vector2) -> None:
         ...
 
     @abstractmethod
     def update(self, dt: float) -> None:
         ...
+
+
+AlexanderBody = RigidBody[ColliderRectangle]
+PlatformBody = RigidBody[ColliderRectangle]
 
 
 class CollisionChecker(ABC):
@@ -90,7 +90,7 @@ class Gravity(ABC):
 class Alexander(ABC):
     @property
     @abstractmethod
-    def rigid_body(self) -> RigidBody[ColliderRectangle]:
+    def rigid_body(self) -> AlexanderBody:
         ...
 
     @abstractmethod
@@ -98,10 +98,30 @@ class Alexander(ABC):
         ...
 
 
+class AlexanderInputer(ABC):
+    @abstractmethod
+    def get_horizontal_direction(self) -> float:
+        ...
+
+    @abstractmethod
+    def is_jump_requested(self) -> bool:
+        ...
+
+
+class AlexanderMover(ABC):
+    @abstractmethod
+    def update(self) -> None:
+        ...
+
+    @abstractmethod
+    def on_had_collided_with_platform(self, platform: PlatformBody) -> None:
+        ...
+
+
 class Platform(ABC):
     @property
     @abstractmethod
-    def rigid_body(self) -> RigidBody[ColliderRectangle]:
+    def rigid_body(self) -> PlatformBody:
         ...
 
     @abstractmethod

@@ -17,15 +17,10 @@ class ColliderRectangle(proto.ColliderRectangle):
             # return other.is_colliding_with(self, self_position, other_position)
             return False
 
-        for corner in self.get_corners(self_position):
-            if other.is_containing_point(corner, other_position):
-                return True
-
-        for corner in other.get_corners(other_position):
-            if self.is_containing_point(corner, self_position):
-                return True
-
-        return False
+        return (self_position.x < other_position.x + other.shape.x and
+                self_position.x + self._shape.x > other_position.x and
+                self_position.y < other_position.y + other.shape.y and
+                self_position.y + self._shape.y > other_position.y)
 
     def is_containing_point(self, point: Vector2, position: Vector2) -> bool:
         return (position.x < point.x < position.x + self._shape.x and

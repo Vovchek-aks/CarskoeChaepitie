@@ -13,10 +13,10 @@ class Platform(proto.Platform):
         body = RigidBody(position, ColliderRectangle(shape))
         return cls(body)
 
-    _rigid_body: RigidBody[ColliderRectangle]
+    _rigid_body: proto.PlatformBody
 
     @property
-    def rigid_body(self) -> RigidBody[ColliderRectangle]:
+    def rigid_body(self) -> proto.PlatformBody:
         return self._rigid_body
 
     def update(self, dt: float) -> None:
